@@ -130,7 +130,8 @@ if (enq) {
       '<div class="sec-label" style="justify-content:center">Online Ordering</div>' +
       '<h3 id="ordn-t">We&rsquo;ve updated our online ordering</h3>' +
       '<p>Order direct from Veer Dhara and enjoy <strong>10% off delivery</strong> and <strong>15% off collection</strong> orders.</p>' +
-      '<p class="ordn-note">You will need to register as a new customer on our updated online ordering.</p>' +
+      '<p class="ordn-note">You will need to register as a new customer, but only <u>once</u>.</p>' +
+      '<p class="ordn-sub">Already registered on our new online ordering? Just log in, no need to register again.</p>' +
       '<div class="ordn-bar" aria-hidden="true"><i></i></div>' +
       '<a class="btn-p" id="ordn-go">Order Now</a></div>';
     document.body.appendChild(box);

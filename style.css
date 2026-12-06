@@ -528,4 +528,5 @@ section[id],#takeaway,#contact,.info-bar[id]{scroll-margin-top:76px}
 .ordn-bar i{display:block;height:100%;width:0;background:var(--gold)}
 @keyframes ordn-fill{to{width:100%}}
 @media(prefers-reduced-motion:reduce){.ordn-bar i{animation-duration:15s}}
-.modal-box .ordn-note{font-size:18px;line-height:1.5;font-weight:600;color:var(--tx);border-top:.5px solid var(--gold-b);padding-top:1.2rem;margin:-.2rem 0 1.4rem}
+.modal-box .ordn-note{font-size:18px;line-height:1.5;font-weight:600;color:var(--tx);border-top:.5px solid var(--gold-b);padding-top:1.2rem;margin:-.2rem 0 .7rem;text-underline-offset:4px}
+.modal-box .ordn-sub{font-size:14px;color:var(--soft2);margin:0 0 1.4rem}
