@@ -132,7 +132,7 @@ if (enq) {
       '<p>Order direct from Veer Dhara and enjoy <strong>10% off delivery</strong> and <strong>15% off collection</strong> orders.</p>' +
       '<p class="ordn-note">You will need to register as a new customer on our updated online ordering.</p>' +
       '<div class="ordn-bar" aria-hidden="true"><i></i></div>' +
-      '<a class="btn-g" id="ordn-go">Taking you there now</a></div>';
+      '<a class="btn-p" id="ordn-go">Order Now</a></div>';
     document.body.appendChild(box);
     box.addEventListener('click', e => { if (e.target === box || e.target.hasAttribute('data-close')) close(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && box.classList.contains('open')) close(); });
