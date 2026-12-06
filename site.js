@@ -116,10 +116,10 @@ if (enq) {
   });
 })();
 
-// "We've updated our online ordering" notice: shown for 10 seconds, then the visitor is taken to the ordering site
+// "We've updated our online ordering" notice: shown for 15 seconds, then the visitor is taken to the ordering site
 // (once per browser session; later clicks go straight through)
 (function () {
-  const ORDER = 'veerdhara.3s-pos.com', SECONDS = 10;
+  const ORDER = 'veerdhara.3s-pos.com', SECONDS = 15;
   let box = null, timer = null, last = null;
   const seen = () => { try { return sessionStorage.getItem('orderNotice') === '1'; } catch (e) { return false; } };
   const mark = () => { try { sessionStorage.setItem('orderNotice', '1'); } catch (e) {} };
@@ -130,7 +130,7 @@ if (enq) {
       '<div class="sec-label" style="justify-content:center">Online Ordering</div>' +
       '<h3 id="ordn-t">We&rsquo;ve updated our online ordering</h3>' +
       '<p>Order direct from Veer Dhara and enjoy <strong>10% off delivery</strong> and <strong>15% off collection</strong> orders.</p>' +
-      '<p class="ordn-note">You will need to <strong>register as a new customer</strong> on our updated online ordering.</p>' +
+      '<p class="ordn-note">You will need to register as a new customer on our updated online ordering.</p>' +
       '<div class="ordn-bar" aria-hidden="true"><i></i></div>' +
       '<a class="btn-g" id="ordn-go">Taking you there now</a></div>';
     document.body.appendChild(box);
