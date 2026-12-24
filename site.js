@@ -161,3 +161,45 @@ if (enq) {
     e.preventDefault(); open(a.href);
   });
 })();
+
+// Christmas snow: gentle falling snow from 1 Dec to 2 Jan each year (add ?snow=1 to any page to preview out of season).
+// Skipped for visitors who ask their device for reduced motion; pauses when the tab is hidden.
+(function () {
+  const now = new Date(), m = now.getMonth(), d = now.getDate();
+  const season = m === 11 || (m === 0 && d <= 2), forced = /[?&]snow=1/.test(location.search);
+  if (!(season || forced)) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches && !forced) return;
+  const cv = document.createElement('canvas');
+  cv.setAttribute('aria-hidden', 'true');
+  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90';
+  document.body.appendChild(cv);
+  const ctx = cv.getContext('2d');
+  let w = 0, h = 0, flakes = [], raf = 0, last = 0;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function size() {
+    w = innerWidth; h = innerHeight; cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(140, Math.max(45, w / 10)));
+    while (flakes.length < n) flakes.push(make(true));
+    flakes.length = n;
+  }
+  function make(anywhere) {
+    return { x: Math.random() * w, y: anywhere ? Math.random() * h : -10, r: 0.8 + Math.random() * 2.4,
+      v: 0.35 + Math.random() * 0.9, s: Math.random() * Math.PI * 2, a: 0.35 + Math.random() * 0.5 };
+  }
+  function frame(t) {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(48, t - (last || t)) / 16.7; last = t;
+    ctx.clearRect(0, 0, w, h);
+    for (const f of flakes) {
+      f.y += f.v * f.r * 0.55 * dt; f.s += 0.012 * dt; f.x += Math.sin(f.s) * 0.45 * dt;
+      if (f.y > h + 8) { Object.assign(f, make(false)); }
+      if (f.x < -8) f.x = w + 8; else if (f.x > w + 8) f.x = -8;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fillStyle = 'rgba(255,255,255,' + f.a + ')'; ctx.fill();
+    }
+  }
+  size(); addEventListener('resize', size);
+  raf = requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
+  });
+})();
