@@ -162,8 +162,9 @@ if (enq) {
   });
 })();
 
-// Christmas snow: gentle falling snow from 1 Dec to 2 Jan each year (add ?snow=1 to any page to preview out of season).
-// Skipped for visitors who ask their device for reduced motion; pauses when the tab is hidden.
+// Christmas snow: soft falling snow with depth from 1 Dec to 2 Jan each year (add ?snow=1 to any page to preview out of season).
+// Three layers (far, middle, near) drift on a slow shared breeze; a few near flakes are crystals. Skipped for visitors who ask
+// their device for reduced motion; pauses when the tab is hidden.
 (function () {
   const now = new Date(), m = now.getMonth(), d = now.getDate();
   const season = m === 11 || (m === 0 && d <= 2), forced = /[?&]snow=1/.test(location.search);
@@ -174,28 +175,70 @@ if (enq) {
   cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90';
   document.body.appendChild(cv);
   const ctx = cv.getContext('2d');
-  let w = 0, h = 0, flakes = [], raf = 0, last = 0;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let w = 0, h = 0, flakes = [], raf = 0, last = 0, wind = 0;
+
+  // pre-drawn soft flake sprite (a white blob that fades out at the edge), so each frame is just drawImage
+  function soft(sizePx, core) {
+    const c = document.createElement('canvas'); c.width = c.height = sizePx;
+    const g = c.getContext('2d'), r = sizePx / 2, grad = g.createRadialGradient(r, r, 0, r, r, r);
+    grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(core, 'rgba(255,255,255,.85)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grad; g.fillRect(0, 0, sizePx, sizePx); return c;
+  }
+  // pre-drawn six-armed crystal
+  function crystal(sizePx) {
+    const c = document.createElement('canvas'); c.width = c.height = sizePx;
+    const g = c.getContext('2d'), r = sizePx / 2;
+    g.translate(r, r); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineCap = 'round'; g.lineWidth = Math.max(1.2, sizePx / 22);
+    for (let i = 0; i < 6; i++) {
+      g.save(); g.rotate(i * Math.PI / 3);
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -r * .86); g.stroke();
+      for (const k of [.38, .62]) {
+        g.beginPath(); g.moveTo(0, -r * k); g.lineTo(-r * .2, -r * (k + .17)); g.moveTo(0, -r * k); g.lineTo(r * .2, -r * (k + .17)); g.stroke();
+      }
+      g.restore();
+    }
+    return c;
+  }
+  const sprites = { far: soft(24, .35), mid: soft(40, .3), near: soft(96, .12), xtal: crystal(96) };
+  const LAYERS = [
+    { k: 'far',  share: .45, size: [3, 5],   speed: [.5, .9],  alpha: [.35, .6] },
+    { k: 'mid',  share: .38, size: [7, 12],  speed: [.9, 1.5], alpha: [.5, .8] },
+    { k: 'near', share: .17, size: [16, 34], speed: [1.6, 2.6], alpha: [.35, .6] }
+  ];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function make(L, anywhere) {
+    const crystalFlake = L.k === 'near' && Math.random() < .3;
+    return { L, x: Math.random() * (w + 80) - 40, y: anywhere ? Math.random() * h : rnd(-60, -10),
+      size: crystalFlake ? rnd(20, 34) : rnd(L.size[0], L.size[1]), vy: rnd(L.speed[0], L.speed[1]),
+      a: rnd(L.alpha[0], L.alpha[1]) * (crystalFlake ? 1.4 : 1), ph: Math.random() * 6.28, sw: rnd(.4, 1.1),
+      rot: Math.random() * 6.28, spin: rnd(-.012, .012), crystal: crystalFlake };
+  }
   function size() {
     w = innerWidth; h = innerHeight; cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round(Math.min(140, Math.max(45, w / 10)));
-    while (flakes.length < n) flakes.push(make(true));
-    flakes.length = n;
-  }
-  function make(anywhere) {
-    return { x: Math.random() * w, y: anywhere ? Math.random() * h : -10, r: 0.8 + Math.random() * 2.4,
-      v: 0.35 + Math.random() * 0.9, s: Math.random() * Math.PI * 2, a: 0.35 + Math.random() * 0.5 };
+    const total = Math.round(Math.min(160, Math.max(50, w / 9)));
+    flakes = []; LAYERS.forEach(L => { for (let i = 0, n = Math.round(total * L.share); i < n; i++) flakes.push(make(L, true)); });
   }
   function frame(t) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(48, t - (last || t)) / 16.7; last = t;
+    wind = Math.sin(t / 5200) * .55 + Math.sin(t / 1900) * .18;          // slow shared breeze
     ctx.clearRect(0, 0, w, h);
     for (const f of flakes) {
-      f.y += f.v * f.r * 0.55 * dt; f.s += 0.012 * dt; f.x += Math.sin(f.s) * 0.45 * dt;
-      if (f.y > h + 8) { Object.assign(f, make(false)); }
-      if (f.x < -8) f.x = w + 8; else if (f.x > w + 8) f.x = -8;
-      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fillStyle = 'rgba(255,255,255,' + f.a + ')'; ctx.fill();
+      f.ph += .018 * f.sw * dt;
+      f.y += f.vy * dt;
+      f.x += (Math.sin(f.ph) * .35 + wind * (f.size / 14 + .3)) * dt;
+      f.rot += f.spin * dt;
+      if (f.y > h + 40) Object.assign(f, make(f.L, false));
+      if (f.x < -60) f.x = w + 50; else if (f.x > w + 60) f.x = -50;
+      ctx.globalAlpha = f.a;
+      if (f.crystal) {
+        ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.drawImage(sprites.xtal, -f.size / 2, -f.size / 2, f.size, f.size); ctx.restore();
+      } else {
+        ctx.drawImage(sprites[f.L.k], f.x - f.size / 2, f.y - f.size / 2, f.size, f.size);
+      }
     }
+    ctx.globalAlpha = 1;
   }
   size(); addEventListener('resize', size);
   raf = requestAnimationFrame(frame);
