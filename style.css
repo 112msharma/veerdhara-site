@@ -530,3 +530,10 @@ section[id],#takeaway,#contact,.info-bar[id]{scroll-margin-top:76px}
 @media(prefers-reduced-motion:reduce){.ordn-bar i{animation-duration:15s}}
 .modal-box .ordn-note{font-size:18px;line-height:1.5;font-weight:600;color:var(--tx);border-top:.5px solid var(--gold-b);padding-top:1.2rem;margin:-.2rem 0 .7rem;text-underline-offset:4px}
 .modal-box .ordn-sub{font-size:14px;color:var(--soft2);margin:0 0 1.4rem}
+
+/* Christmas extras (class "xmas" is added to <html> by site.js, 1 Dec - 2 Jan) */
+.xmas .nav-logo{position:relative}
+.xmas .nav-logo::after{content:'';position:absolute;left:-9px;top:-13px;width:30px;height:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 38'%3E%3Cpath d='M5 29C6 12 20 2 35 9C28 12 27 21 31 29Z' fill='%23c8102e'/%3E%3Cpath d='M5 29C6 20 9 14 14 10C14 18 16 24 20 29Z' fill='%23a30d25'/%3E%3Crect x='2' y='27' width='33' height='9' rx='4.5' fill='%23ffffff'/%3E%3Ccircle cx='36' cy='9' r='5' fill='%23ffffff'/%3E%3C/svg%3E") no-repeat center/contain;transform:rotate(-12deg);pointer-events:none}
+.xm-greet .modal-box{max-width:460px}
+.xm-ico{width:44px;height:44px;color:var(--gold);margin:0 auto .9rem;display:block}
+.xm-greet .btn-p{display:inline-block}

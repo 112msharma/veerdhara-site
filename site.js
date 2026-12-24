@@ -246,3 +246,40 @@ if (enq) {
     if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
   });
 })();
+
+// Christmas extras (all switch themselves off after 2 Jan; add ?xmas=1 to any page to preview out of season):
+//  - a Santa hat on the logo, 1 Dec to 2 Jan
+//  - a one-off greeting on the home page, 20 Dec to 2 Jan, once per browser session
+(function () {
+  const now = new Date(), m = now.getMonth(), d = now.getDate(), y = now.getFullYear();
+  const forced = /[?&]xmas=1/.test(location.search);
+  const hatSeason = m === 11 || (m === 0 && d <= 2);
+  if (hatSeason || forced) document.documentElement.classList.add('xmas');
+
+  const onHome = /\/(index\.html)?$/.test(location.pathname);
+  const greetSeason = (m === 11 && d >= 20) || (m === 0 && d <= 2);
+  if (!onHome || !(greetSeason || forced)) return;
+  try { if (sessionStorage.getItem('xmasGreet') === '1' && !forced) return; } catch (e) {}
+  const beforeNye = m === 11 && d <= 26 || forced;       // Merry Christmas + New Year's Eve booking, then Happy New Year
+  const nyeYear = m === 0 ? y - 1 : y;
+  setTimeout(() => {
+    if (document.querySelector('.modal.open')) return;
+    const box = document.createElement('div');
+    box.className = 'modal open xm-greet'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'xmg-t');
+    box.innerHTML = '<div class="modal-box"><button class="modal-x" data-close aria-label="Close">&times;</button>' +
+      '<svg class="xm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M4.9 7l14.2 10M19.1 7L4.9 17"/><path d="M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2M7 8.5H4M7 8.5V5.5M17 15.5h3M17 15.5v3M17 8.5h3M17 8.5V5.5M7 15.5H4M7 15.5v3"/></svg>' +
+      '<div class="sec-label" style="justify-content:center">' + (beforeNye ? 'Season&rsquo;s Greetings' : 'Happy New Year') + '</div>' +
+      '<h3 id="xmg-t">' + (beforeNye ? 'Merry Christmas from all of us at Veer Dhara' : 'Wishing you a happy and healthy New Year') + '</h3>' +
+      '<p>' + (beforeNye ? 'Thank you for being part of our year. Join us to see in the New Year with our special New Year&rsquo;s Eve menu.'
+                          : 'Thank you for celebrating with us. We look forward to welcoming you in the year ahead.') + '</p>' +
+      (beforeNye ? '<a class="btn-p" href="#" data-book data-book-date="' + nyeYear + '-12-31" data-book-label="New Year&rsquo;s Eve">Book New Year&rsquo;s Eve</a>'
+                 : '<a class="btn-p" href="#" data-book>Book a Table</a>') +
+      '</div>';
+    document.body.appendChild(box);
+    try { sessionStorage.setItem('xmasGreet', '1'); } catch (e) {}
+    const close = () => { clearTimeout(auto); box.remove(); };
+    const auto = setTimeout(close, 10000);   // disappears by itself after 10 seconds
+    box.addEventListener('click', e => { if (e.target === box || e.target.hasAttribute('data-close') || e.target.closest('[data-book]')) close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); }, { once: true });
+  }, 1500);
+})();
