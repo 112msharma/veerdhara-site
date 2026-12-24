@@ -48,7 +48,7 @@
       blurb: 'Celebrate the festive season with friends, family or colleagues over a special Christmas menu.',
       date: function (y) { return d(y, 12, 24); },
       from: function (y) { return d(y, 10, 1); },   // listed from 1 Oct; the menu itself runs 1 Nov - 30 Dec
-      until: function (y) { return d(y, 12, 30); },
+      until: function (y) { return d(y, 12, 25); },
       label: function () { return 'November & December'; },
       bookDate: false,  // runs for weeks, so guests pick their own date
       lead: 1,          // shown as the countdown banner while active (1 = highest priority)
