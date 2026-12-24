@@ -270,7 +270,7 @@ if (enq) {
       '<svg class="xm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M4.9 7l14.2 10M19.1 7L4.9 17"/><path d="M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2M7 8.5H4M7 8.5V5.5M17 15.5h3M17 15.5v3M17 8.5h3M17 8.5V5.5M7 15.5H4M7 15.5v3"/></svg>' +
       '<div class="sec-label" style="justify-content:center">' + (beforeNye ? 'Season&rsquo;s Greetings' : 'Happy New Year') + '</div>' +
       '<h3 id="xmg-t">' + (beforeNye ? 'Merry Christmas from all of us at Veer Dhara' : 'Wishing you a happy and healthy New Year') + '</h3>' +
-      '<p>' + (beforeNye ? 'Thank you for being part of our year. Join us to see in the New Year with our special New Year&rsquo;s Eve menu.'
+      '<p>' + (beforeNye ? 'Thank you for being part of our year. ' + (m === 11 && d <= 25 || forced ? 'We are open as usual, except <b>Christmas Day evening, when we are closed</b>. ' : '') + 'Join us to see in the New Year with our special New Year&rsquo;s Eve menu.'
                           : 'Thank you for celebrating with us. We look forward to welcoming you in the year ahead.') + '</p>' +
       (beforeNye ? '<a class="btn-p" href="#" data-book data-book-date="' + nyeYear + '-12-31" data-book-label="New Year&rsquo;s Eve">Book New Year&rsquo;s Eve</a>'
                  : '<a class="btn-p" href="#" data-book>Book a Table</a>') +

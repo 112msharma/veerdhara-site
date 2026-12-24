@@ -67,7 +67,10 @@
       slug: 'new-years-eve', title: "New Year's Eve",
       blurb: 'See in the New Year in style with our special celebration menu.',
       date: function (y) { return d(y, 12, 31); },
-      from: function (y) { return d(y, 10, 1); }
+      from: function (y) { return d(y, 10, 1); },
+      lead: 3,          // becomes the countdown banner once Christmas has passed
+      countdownTo: function (y) { return new Date(y, 11, 31, 24, 0, 0); },   // midnight
+      countdownLabel: 'until the New Year'
     },
     {
       slug: 'valentines-day', title: "Valentine's Day",
